@@ -1,0 +1,14 @@
+auto-save-list/
+elpa/
+eshell/
+eln-cache/
+image-dired/
+url/
+recentf
+bookmarks
+places
+ido.last
+tramp
+.#*
+*~
+\#*\#
