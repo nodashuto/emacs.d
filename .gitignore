@@ -12,3 +12,6 @@ tramp
 .#*
 *~
 \#*\#
+/projects
+/org-roam.db
+/server/
