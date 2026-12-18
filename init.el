@@ -216,16 +216,32 @@
 
 (setq org-pretty-entities nil)
 
-(defun my/org-insert-equation* ()
-  "Insert an unnumbered LaTeX equation* environment in Org mode."
-  (interactive)
-  (unless (bolp) (insert "\n"))
-  (insert "\\begin{equation*}\n\n\\end{equation*}\n")
-  (forward-line -2)
-  (org-indent-line))
+
+;; C-c e to insert equation*
+;; C-u C-c e to insert align*
+(defun my/org-insert-math-env (&optional beg end env)
+  "Insert a LaTeX math environment in Org mode.
+Defaults to `equation*'. With a prefix arg (C-u), inserts `align*'.
+If the region is active, wrap BEG..END inside the environment."
+  (interactive
+   (list (when (use-region-p) (region-beginning))
+         (when (use-region-p) (region-end))
+         (if current-prefix-arg "align*" "equation*")))
+  (atomic-change-group
+    (if (and beg end)
+        (let ((content (string-trim (buffer-substring-no-properties beg end))))
+          (delete-region beg end)
+          (unless (bolp) (insert "\n"))
+          (insert (format "\\begin{%s}\n%s\n\\end{%s}\n" env content env))
+          (forward-line -1)
+          (org-indent-line))
+      (unless (bolp) (insert "\n"))
+      (insert (format "\\begin{%s}\n\n\\end{%s}\n" env env))
+      (forward-line -2)
+      (org-indent-line))))
 
 (with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c e") #'my/org-insert-equation*))
+  (define-key org-mode-map (kbd "C-c e") #'my/org-insert-math-env))
 
 (use-package markdown-mode
   :ensure t
